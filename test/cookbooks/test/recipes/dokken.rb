@@ -59,3 +59,6 @@ if platform_family?('rhel') && !platform?('fedora')
   end
   package 'perl'
 end
+
+# ruby-build compiles a compatible OpenSSL on Fedora and needs Perl for Configure.
+package 'perl' if platform?('fedora')
