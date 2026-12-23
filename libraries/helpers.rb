@@ -72,15 +72,16 @@ class Chef
       def script_environment
         script_env = { 'RBENV_ROOT' => new_resource.root_path }
 
-        script_env.merge!(new_resource.environment) if new_resource.environment
+        script_env.merge!(new_resource.environment.transform_keys(&:to_s)) if new_resource.environment
 
-        if new_resource.path
-          script_env['PATH'] = "#{new_resource.path.join(':')}:#{ENV['PATH']}"
+        if new_resource.path && !new_resource.path.empty?
+          paths = [*new_resource.path, script_env.fetch('PATH', ENV['PATH'])]
+          script_env['PATH'] = paths.compact.reject(&:empty?).join(':')
         end
 
         if new_resource.user
           script_env['USER'] = new_resource.user
-          script_env['HOME'] = ::File.expand_path("~#{new_resource.user}")
+          script_env['HOME'] ||= ::File.expand_path("~#{new_resource.user}")
         end
 
         script_env

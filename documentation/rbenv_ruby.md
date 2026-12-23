@@ -25,3 +25,7 @@ end
 ```ruby
 rbenv_ruby '3.4.9'
 ```
+
+## Management options
+
+Pin `ruby_build_git_ref` or set `manage_ruby_build false` for an existing plugin. Set `build_timeout` in seconds. Set `install_dependencies false` to manage build prerequisites separately. Uninstall skips build dependencies.

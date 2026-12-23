@@ -50,6 +50,11 @@ property :ruby_build_git_url,
         default: 'https://github.com/rbenv/ruby-build.git',
         description: 'Git URL for Ruby build.'
 
+property :ruby_build_git_ref, String
+property :build_timeout, Integer, callbacks: { 'must be positive' => proc(&:positive?) }
+property :install_dependencies, [true, false], default: true
+property :manage_ruby_build, [true, false], default: true
+
 action :install do
   Chef::Log.fatal('Rubinius not supported by this cookbook') if new_resource.version =~ /rbx/
 
@@ -59,11 +64,13 @@ action :install do
 
   rbenv_plugin 'ruby-build' do
     git_url new_resource.ruby_build_git_url
+    git_ref new_resource.ruby_build_git_ref if new_resource.ruby_build_git_ref
+    only_if { new_resource.manage_ruby_build }
     user new_resource.user if new_resource.user
     root_path new_resource.root_path
   end
 
-  install_ruby_dependencies
+  install_ruby_dependencies if new_resource.install_dependencies && new_resource.rbenv_action != 'uninstall'
 
   # TODO: ?
   # patch_command = "--patch < <(curl -sSL #{new_resource.patch_url})" if new_resource.patch_url
@@ -79,6 +86,7 @@ action :install do
 
   rbenv_script "#{command} #{which_rbenv}" do
     code command
+    timeout new_resource.build_timeout if new_resource.build_timeout
     user new_resource.user if new_resource.user
     root_path new_resource.root_path
     environment new_resource.environment if new_resource.environment
