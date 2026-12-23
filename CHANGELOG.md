@@ -5,6 +5,13 @@ All notable changes to this project will be documented in this file.
 Standardise files with files in sous-chefs/repo-management
 Standardise files with files in sous-chefs/repo-management
 
+## [6.1.0](https://github.com/sous-chefs/ruby_rbenv/compare/v6.0.0...v6.1.0) (2026-12-23)
+
+
+### Features
+
+* configure ruby-build, plugin lifecycles and multiple global Rubies ([#371](https://github.com/sous-chefs/ruby_rbenv/issues/371)) ([f87fb0b](https://github.com/sous-chefs/ruby_rbenv/commit/f87fb0b55afeff268fe295963096c44edce140c6))
+
 ## [6.0.0](https://github.com/sous-chefs/ruby_rbenv/compare/v5.0.24...v6.0.0) (2026-03-19)
 
 
