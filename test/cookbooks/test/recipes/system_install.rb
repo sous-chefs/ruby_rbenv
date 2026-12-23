@@ -7,3 +7,11 @@ include_recipe 'test::dokken'
 rbenv_system_install 'system' do
   update_rbenv false
 end
+
+rbenv_script 'verify rbenv path' do
+  path ['/usr/local/bin']
+  environment 'PATH' => '/usr/bin:/bin'
+  code 'rbenv --version > /tmp/rbenv-version'
+  creates '/tmp/rbenv-version'
+  returns 0
+end

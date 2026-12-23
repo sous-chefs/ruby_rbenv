@@ -22,12 +22,15 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 #
+require 'shellwords'
+
 provides :rbenv_global
 unified_mode true
 use '_partial/_common'
 
 property :rbenv_version,
-        String,
+        [String, Array],
+        callbacks: { 'expected Ruby versions' => proc { |value| !Array(value).empty? && Array(value).all? { |v| v.is_a?(String) && !v.strip.empty? } } },
         name_property: true,
         description: 'Version to set as the global Ruby.'
 
@@ -36,7 +39,7 @@ property :rbenv_version,
 
 action :create do
   rbenv_script "globals #{which_rbenv}" do
-    code "rbenv global #{new_resource.rbenv_version}"
+    code "rbenv global #{Shellwords.join(Array(new_resource.rbenv_version))}"
     user new_resource.user if new_resource.user
     root_path new_resource.root_path
     action :run
@@ -44,11 +47,17 @@ action :create do
   end
 end
 
+action :delete do
+  file ::File.join(new_resource.root_path, 'version') do
+    action :delete
+  end
+end
+
 action_class do
   include Chef::Rbenv::Helpers
 
   def current_global_version_correct?
-    current_global_version == new_resource.rbenv_version
+    current_global_version == Array(new_resource.rbenv_version).join("\n")
   end
 
   def current_global_version

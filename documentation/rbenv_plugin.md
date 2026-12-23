@@ -19,3 +19,7 @@ rbenv_plugin 'ruby-build' do
   user 'vagrant'
 end
 ```
+
+## Management options
+
+Set `git_depth`, `git_timeout` in seconds, `group` and `enable_submodules` on install. Use `:remove` with only a plugin name and root to delete its checkout.

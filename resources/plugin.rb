@@ -26,13 +26,18 @@ use '_partial/_common'
 
 property :git_url,
         String,
-        required: true,
+        required: [:install],
         description: 'Git URL to download the plugin from'
 
 property :git_ref,
         String,
         default: 'master',
         description: 'Git reference to download, can be a SHA, tag or branch name'
+
+property :git_depth, Integer, callbacks: { 'must be positive' => proc(&:positive?) }
+property :git_timeout, Integer, callbacks: { 'must be positive' => proc(&:positive?) }
+property :enable_submodules, [true, false], default: false
+property :group, String
 
 # https://github.com/rbenv/rbenv/wiki/Plugins
 action :install do
@@ -43,7 +48,20 @@ action :install do
     repository new_resource.git_url
     reference new_resource.git_ref
     user new_resource.user if new_resource.user
+    group new_resource.group if new_resource.group
+    depth new_resource.git_depth if new_resource.git_depth
+    timeout new_resource.git_timeout if new_resource.git_timeout
+    enable_submodules new_resource.enable_submodules
     action :sync
+  end
+end
+
+action :remove do
+  raise ArgumentError, 'Expected a plugin directory name' unless new_resource.name.match?(/\A[\w+-][\w.+-]*\z/)
+
+  directory ::File.join(new_resource.root_path, 'plugins', new_resource.name) do
+    recursive true
+    action :delete
   end
 end
 

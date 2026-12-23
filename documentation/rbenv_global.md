@@ -23,3 +23,7 @@ end
 ```
 
 If a user is passed in to this resource it sets the global version for the user, under the users `root_path` (usually `~/.rbenv/version`), otherwise it sets the system global version.
+
+## Management options
+
+Pass an ordered array of versions to select multiple runtimes. The `:delete` action clears the global version file.

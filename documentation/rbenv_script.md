@@ -43,3 +43,7 @@ end
 ```
 
 Where `#{ENV["PATH"]}` appends the existing PATH to the end of the newly set PATH.
+
+## Management options
+
+Use one integer or a list for `returns`. Explicit HOME and PATH variables are respected, with `path` prepended. The nested Bash resource honours `sensitive`.

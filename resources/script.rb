@@ -55,8 +55,8 @@ property :path,
         description: 'Path to add to environment.'
 
 property :returns,
-        Array, default: [0],
-               description: 'The return value for a command. This may be an array of accepted values.'
+        [Array, Integer], default: [0],
+                          description: 'The return value for a command. This may be an array of accepted values.'
 
 property :timeout,
         Integer,
@@ -73,6 +73,7 @@ property :live_stream,
 
 action :run do
   bash new_resource.name do
+    sensitive new_resource.sensitive
     code script_code
     user new_resource.user if new_resource.user
     creates new_resource.creates if new_resource.creates

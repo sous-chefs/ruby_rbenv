@@ -17,3 +17,7 @@ control 'Rbenv system path' do
     it { should be_directory }
   end
 end
+
+describe file('/tmp/rbenv-version') do
+  its('content') { should match(/^rbenv /) }
+end
