@@ -26,12 +26,29 @@ provides :rbenv_rehash
 unified_mode true
 use '_partial/_common'
 
+property :additional_shims, Array, default: []
+
 action :run do
   rbenv_script "rbenv rehash #{which_rbenv}" do
     code %(rbenv rehash)
     user new_resource.user if new_resource.user
     root_path new_resource.root_path
     action :run
+  end
+end
+
+action :sync do
+  root = new_resource.root_path
+  inventory = Chef::Rbenv::VersionInventory.new(root)
+  if inventory.shims_changed?(new_resource.additional_shims)
+    env = { 'RBENV_ROOT' => root }
+    env['HOME'] = ::File.expand_path("~#{new_resource.user}") if new_resource.user
+
+    execute "Synchronise rbenv shims in #{root}" do
+      command [::File.join(root, 'bin', 'rbenv'), 'rehash']
+      user new_resource.user if new_resource.user
+      environment env
+    end
   end
 end
 
