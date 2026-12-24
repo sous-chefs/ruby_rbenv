@@ -55,12 +55,28 @@ property :build_timeout, Integer, callbacks: { 'must be positive' => proc(&:posi
 property :install_dependencies, [true, false], default: true
 property :manage_ruby_build, [true, false], default: true
 
+path_pattern = %r{\A(?:/(?!\.{1,2}(?:/|\z))[\w.+-]+)+\z}
+property :version_file, String, regex: path_pattern
+property :cache_path, String, regex: path_pattern
+property :definitions_path, String, regex: path_pattern
+
+option_list = {
+  'must contain individual build options' => lambda do |arguments|
+    arguments.all? { |argument| argument.is_a?(String) && argument.match?(%r{\A[\w./+=,:@-]+\z}) }
+  end,
+}
+property :configure_options, Array, callbacks: option_list
+property :make_options, Array, callbacks: option_list
+
 action :install do
-  Chef::Log.fatal('Rubinius not supported by this cookbook') if new_resource.version =~ /rbx/
+  build_version = resolved_version
+  build_env = build_environment(build_version)
+
+  Chef::Log.fatal('Rubinius not supported by this cookbook') if build_version =~ /rbx/
 
   install_start = Time.now
 
-  Chef::Log.info("Building Ruby #{new_resource.version}, this could take a while...")
+  Chef::Log.info("Building Ruby #{build_version}, this could take a while...")
 
   rbenv_plugin 'ruby-build' do
     git_url new_resource.ruby_build_git_url
@@ -72,16 +88,22 @@ action :install do
 
   install_ruby_dependencies if new_resource.install_dependencies && new_resource.rbenv_action != 'uninstall'
 
-  # TODO: ?
-  # patch_command = "--patch < <(curl -sSL #{new_resource.patch_url})" if new_resource.patch_url
-  # patch_command = "--patch < #{new_resource.patch_file}" if new_resource.patch_file
+  if new_resource.cache_path && new_resource.rbenv_action == 'install'
+    directory new_resource.cache_path do
+      recursive true
+      owner new_resource.user || 'root'
+      mode '0750'
+      not_if { ::File.directory?(new_resource.cache_path) }
+    end
+  end
+
   command = %(rbenv #{new_resource.rbenv_action})
   # From `rbenv help uninstall`:
   # -f  Attempt to remove the specified version without prompting
   #     for confirmation. If the version does not exist, do not
   #     display an error message.
   command << ' -f' if new_resource.rbenv_action == 'uninstall'
-  command << " #{new_resource.version}"
+  command << " #{build_version}"
   command << ' --verbose' if new_resource.verbose
 
   rbenv_script "#{command} #{which_rbenv}" do
@@ -89,10 +111,10 @@ action :install do
     timeout new_resource.build_timeout if new_resource.build_timeout
     user new_resource.user if new_resource.user
     root_path new_resource.root_path
-    environment new_resource.environment if new_resource.environment
+    environment build_env unless build_env.empty?
     action :run
     live_stream true if new_resource.verbose
-    not_if { new_resource.rbenv_action == 'uninstall' ? !ruby_installed? : ruby_installed? }
+    not_if { new_resource.rbenv_action == 'uninstall' ? !ruby_installed?(build_version) : ruby_installed?(build_version) }
   end
 
   log_message = new_resource.to_s
@@ -112,4 +134,34 @@ end
 action_class do
   include Chef::Rbenv::Helpers
   include Chef::Rbenv::PackageDeps
+
+  def resolved_version
+    version = new_resource.version
+    if new_resource.version_file
+      raise ArgumentError, 'version_file is only supported for installation' unless new_resource.rbenv_action == 'install'
+
+      version = ::File.read(new_resource.version_file).strip
+    end
+    unless version.match?(/\A[a-zA-Z0-9][a-zA-Z0-9_.+-]*\z/) && version != 'system'
+      raise ArgumentError, 'Expected a single Ruby version or build definition name'
+    end
+
+    version
+  end
+
+  def build_environment(version)
+    env = (new_resource.environment || {}).transform_keys(&:to_s)
+    return env unless new_resource.rbenv_action == 'install'
+
+    env['RUBY_CONFIGURE_OPTS'] = new_resource.configure_options.join(' ') if new_resource.configure_options
+    env['MAKE_OPTS'] = new_resource.make_options.join(' ') if new_resource.make_options
+    env['RUBY_BUILD_CACHE_PATH'] = new_resource.cache_path if new_resource.cache_path
+    if new_resource.definitions_path
+      definition = ::File.join(new_resource.definitions_path, version)
+      raise ArgumentError, "Missing Ruby build definition #{definition}" unless ::File.file?(definition)
+
+      env['RUBY_BUILD_DEFINITIONS'] = new_resource.definitions_path
+    end
+    env
+  end
 end
