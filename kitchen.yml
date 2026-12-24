@@ -56,3 +56,7 @@ suites:
   - name: custom_group_install
     provisioner:
       named_run_list: custom_group_install
+  - name: project
+    includes: [debian-12]
+    provisioner:
+      named_run_list: project
