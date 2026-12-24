@@ -42,6 +42,11 @@ suites:
   - name: global
     provisioner:
       named_run_list: global
+  - name: bundle_project
+    includes:
+      - debian-12
+    provisioner:
+      named_run_list: bundle_project
   - name: ruby_uninstall
     provisioner:
       enforce_idempotency: false
