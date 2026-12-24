@@ -100,10 +100,10 @@ class Chef
         end
       end
 
-      def ruby_installed?
+      def ruby_installed?(version = new_resource.version)
         if Array(new_resource.action).include?(:reinstall)
           return false
-        elsif ::File.directory?(::File.join(new_resource.root_path, 'versions', new_resource.version))
+        elsif ::File.directory?(::File.join(new_resource.root_path, 'versions', version))
           return true
         end
 

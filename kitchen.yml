@@ -31,6 +31,10 @@ platforms:
   - name: ubuntu-24.04
 
 suites:
+  - name: build-options
+    includes: [debian-12]
+    provisioner:
+      named_run_list: build_options
   - name: default
     run_list:
       - recipe[test::default]
