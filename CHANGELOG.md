@@ -5,6 +5,16 @@ All notable changes to this project will be documented in this file.
 Standardise files with files in sous-chefs/repo-management
 Standardise files with files in sous-chefs/repo-management
 
+## [6.2.0](https://github.com/sous-chefs/ruby_rbenv/compare/v6.1.0...v6.2.0) (2026-12-24)
+
+
+### Features
+
+* configure Ruby builds from version files with caching and custom definitions ([#374](https://github.com/sous-chefs/ruby_rbenv/issues/374)) ([7d267f9](https://github.com/sous-chefs/ruby_rbenv/commit/7d267f9996a5118e9120c214f83b3dde1e5095b1))
+* inventory Ruby versions, guard removal and synchronize shims ([#376](https://github.com/sous-chefs/ruby_rbenv/issues/376)) ([467fc8e](https://github.com/sous-chefs/ruby_rbenv/commit/467fc8ecc3edf8635c27a068bdce8ce7007de63b))
+* manage default gems, project Bundler settings and locked bundle installs ([#375](https://github.com/sous-chefs/ruby_rbenv/issues/375)) ([6de27ff](https://github.com/sous-chefs/ruby_rbenv/commit/6de27ffb7cde880227caa885a1b9c1539929e7e2))
+* manage local Ruby versions, shell initialization and rbenv exec ([#373](https://github.com/sous-chefs/ruby_rbenv/issues/373)) ([80da35f](https://github.com/sous-chefs/ruby_rbenv/commit/80da35f0f808c6e62a682427c1668205bbc0194f))
+
 ## [6.1.0](https://github.com/sous-chefs/ruby_rbenv/compare/v6.0.0...v6.1.0) (2026-12-23)
 
 
